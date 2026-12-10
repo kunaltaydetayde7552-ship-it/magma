@@ -1630,6 +1630,15 @@ status_code_e amf_app_handle_notification_received(
 
     case UE_SERVICE_REQUEST_ON_PAGING:
       OAILOG_DEBUG(LOG_AMF_APP, "Service Accept notification received\n");
+      // A service request carrying uplink data waits for the SMF PDU response
+      // before sending Service Accept.  The paging notification and the SMF
+      // response can arrive on separate async paths; do not emit a second
+      // Service Accept while the pending response is still outstanding.
+      if (ue_context->pending_service_response) {
+        OAILOG_DEBUG(LOG_AMF_APP,
+                     "Deferring Service Accept until all requested PDUs are active\n");
+        break;
+      }
       establish.ue_id = ue_context->amf_ue_ngap_id;
       establish.nas_info = AMF_AS_NAS_INFO_SR;
       establish.pdu_session_reactivation_status =

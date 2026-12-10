@@ -1940,6 +1940,9 @@ TEST_F(AMFAppProcedureTest, ServiceRequestMTWithPDU) {
   EXPECT_EQ(REGISTERED_IDLE, ue_context->mm_state);
   EXPECT_EQ(true, ue_context->pending_service_response);
 
+  const size_t service_request_stack_start =
+      AMFClientServicer::getInstance().msgtype_stack.size();
+
   // Ue id will be freshly generated
   EXPECT_NE(ue_context->amf_ue_ngap_id, ue_id);
 
@@ -1951,6 +1954,15 @@ TEST_F(AMFAppProcedureTest, ServiceRequestMTWithPDU) {
   EXPECT_TRUE(rc == RETURNok);
   EXPECT_EQ(REGISTERED_CONNECTED, ue_context->mm_state);
   EXPECT_EQ(false, ue_context->pending_service_response);
+
+  size_t service_accept_count = 0;
+  const auto& msgtype_stack = AMFClientServicer::getInstance().msgtype_stack;
+  for (size_t i = service_request_stack_start; i < msgtype_stack.size(); ++i) {
+    if (msgtype_stack[i] == NGAP_NAS_DL_DATA_REQ) {
+      ++service_accept_count;
+    }
+  }
+  EXPECT_EQ(1, service_accept_count);
 
   send_initial_context_response(amf_app_desc_p, ue_id);
 
