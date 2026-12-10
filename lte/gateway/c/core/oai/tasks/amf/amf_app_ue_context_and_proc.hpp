@@ -447,6 +447,8 @@ typedef struct ue_m5gmm_context_s {
   m5g_uecontextrequest_t ue_context_request;
 
   bool pending_service_response;
+  // Guards the one Service Accept emitted for the current Service Request.
+  bool service_response_sent;
 } ue_m5gmm_context_t;
 
 // Map- Key: uint64_t , Data: ue_m5gmm_context_s*

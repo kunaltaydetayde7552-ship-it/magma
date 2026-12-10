@@ -661,17 +661,20 @@ status_code_e amf_app_handle_pdu_session_response(
     }
 
     if (all_pdu_active) {
-      amf_sap_t amf_sap = {};
-      amf_sap.u.amf_as.u.establish.pdu_session_status_ie =
-          (AMF_AS_PDU_SESSION_STATUS | AMF_AS_PDU_SESSION_REACTIVATION_STATUS);
-      amf_sap.primitive = AMFAS_ESTABLISH_CNF;
-      amf_sap.u.amf_as.u.establish.ue_id = ue_id;
-      amf_sap.u.amf_as.u.establish.nas_info = AMF_AS_NAS_INFO_SR;
-      amf_sap.u.amf_as.u.establish.pdu_session_status = pdu_session_status;
-      amf_sap.u.amf_as.u.establish.pdu_session_reactivation_status =
-          pdu_session_status;
-      amf_sap.u.amf_as.u.establish.guti = ue_context->amf_context.m5_guti;
-      rc = amf_sap_send(&amf_sap);
+      if (!ue_context->service_response_sent) {
+        amf_sap_t amf_sap = {};
+        amf_sap.u.amf_as.u.establish.pdu_session_status_ie =
+            (AMF_AS_PDU_SESSION_STATUS | AMF_AS_PDU_SESSION_REACTIVATION_STATUS);
+        amf_sap.primitive = AMFAS_ESTABLISH_CNF;
+        amf_sap.u.amf_as.u.establish.ue_id = ue_id;
+        amf_sap.u.amf_as.u.establish.nas_info = AMF_AS_NAS_INFO_SR;
+        amf_sap.u.amf_as.u.establish.pdu_session_status = pdu_session_status;
+        amf_sap.u.amf_as.u.establish.pdu_session_reactivation_status =
+            pdu_session_status;
+        amf_sap.u.amf_as.u.establish.guti = ue_context->amf_context.m5_guti;
+        rc = amf_sap_send(&amf_sap);
+        ue_context->service_response_sent = true;
+      }
 
       OAILOG_WARNING(LOG_NAS_AMF,
                      "Received response from SMF for all requested PDUs "
@@ -1634,7 +1637,8 @@ status_code_e amf_app_handle_notification_received(
       // before sending Service Accept.  The paging notification and the SMF
       // response can arrive on separate async paths; do not emit a second
       // Service Accept while the pending response is still outstanding.
-      if (ue_context->pending_service_response) {
+      if (ue_context->pending_service_response ||
+          ue_context->service_response_sent) {
         OAILOG_DEBUG(LOG_AMF_APP,
                      "Deferring Service Accept until all requested PDUs are active\n");
         break;
@@ -1647,6 +1651,7 @@ status_code_e amf_app_handle_notification_received(
           (AMF_AS_PDU_SESSION_REACTIVATION_STATUS | AMF_AS_PDU_SESSION_STATUS);
       establish.pdu_session_status = AMF_AS_PDU_SESSION_REACTIVATION_STATUS;
       amf_as_establish_cnf(&establish, &nas_msg);
+      ue_context->service_response_sent = true;
       break;
 
     default:

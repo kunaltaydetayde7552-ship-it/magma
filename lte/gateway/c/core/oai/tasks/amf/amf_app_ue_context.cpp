@@ -240,6 +240,7 @@ ue_m5gmm_context_s* amf_create_new_ue_context(void) {
   new_p->amf_context._security.eksi = KSI_NO_KEY_AVAILABLE;
   new_p->mm_state = DEREGISTERED;
   new_p->pending_service_response = false;
+  new_p->service_response_sent = false;
 
   amf_init_amf_context(&new_p->amf_context);
 

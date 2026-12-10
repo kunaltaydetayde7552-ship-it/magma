@@ -1964,6 +1964,25 @@ TEST_F(AMFAppProcedureTest, ServiceRequestMTWithPDU) {
   }
   EXPECT_EQ(1, service_accept_count);
 
+  // A late paging notification must not emit a second Service Accept after
+  // the SMF response has already completed the request.
+  itti_n11_received_notification_t late_notification = {};
+  std::strncpy(late_notification.imsi, imsi.c_str(),
+               sizeof(late_notification.imsi) - 1);
+  late_notification.notify_ue_evnt = UE_SERVICE_REQUEST_ON_PAGING;
+  EXPECT_EQ(RETURNok,
+            amf_app_handle_notification_received(&late_notification));
+  size_t service_accept_count_after_late_notification = 0;
+  const auto& final_msgtype_stack =
+      AMFClientServicer::getInstance().msgtype_stack;
+  for (size_t i = service_request_stack_start; i < final_msgtype_stack.size();
+       ++i) {
+    if (final_msgtype_stack[i] == NGAP_NAS_DL_DATA_REQ) {
+      ++service_accept_count_after_late_notification;
+    }
+  }
+  EXPECT_EQ(1, service_accept_count_after_late_notification);
+
   send_initial_context_response(amf_app_desc_p, ue_id);
 
   /* Send uplink nas message for pdu session release request from UE */

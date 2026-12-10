@@ -151,9 +151,11 @@ status_code_e amf_handle_service_request(
           amf_sap.primitive = AMFAS_ESTABLISH_CNF;
           amf_sap.u.amf_as.u.establish.ue_id = ue_id;
           amf_sap.u.amf_as.u.establish.nas_info = AMF_AS_NAS_INFO_SR;
+          ue_context->service_response_sent = true;
           rc = amf_sap_send(&amf_sap);
         } else {
           bool is_pdu_session_id_exist = false;
+          ue_context->service_response_sent = false;
           ue_context->pending_service_response = true;
 
           IMSI64_TO_STRING(ue_context->amf_context.imsi64, imsi, 15);
