@@ -673,14 +673,18 @@ status_code_e amf_app_handle_pdu_session_response(
             pdu_session_status;
         amf_sap.u.amf_as.u.establish.guti = ue_context->amf_context.m5_guti;
         rc = amf_sap_send(&amf_sap);
-        ue_context->service_response_sent = true;
+        if (rc == RETURNok) {
+          ue_context->service_response_sent = true;
+        }
       }
 
       OAILOG_WARNING(LOG_NAS_AMF,
                      "Received response from SMF for all requested PDUs "
                      "ue_id=" AMF_UE_NGAP_ID_FMT ")\n",
                      ue_id);
-      ue_context->pending_service_response = false;
+      if (ue_context->service_response_sent) {
+        ue_context->pending_service_response = false;
+      }
     }
   }
 

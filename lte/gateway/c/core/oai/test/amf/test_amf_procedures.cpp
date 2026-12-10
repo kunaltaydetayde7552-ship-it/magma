@@ -1949,6 +1949,17 @@ TEST_F(AMFAppProcedureTest, ServiceRequestMTWithPDU) {
   // Update the ue_id
   ue_id = ue_context->amf_ue_ngap_id;
 
+  // Paging can arrive before the SMF response. It must wait for the PDU
+  // response rather than emitting a premature Service Accept.
+  itti_n11_received_notification_t early_notification = {};
+  std::strncpy(early_notification.imsi, imsi.c_str(),
+               sizeof(early_notification.imsi) - 1);
+  early_notification.notify_ue_evnt = UE_SERVICE_REQUEST_ON_PAGING;
+  EXPECT_EQ(RETURNok,
+            amf_app_handle_notification_received(&early_notification));
+  EXPECT_EQ(service_request_stack_start,
+            AMFClientServicer::getInstance().msgtype_stack.size());
+
   /* Send pdu session setup response  from smf */
   rc = send_pdu_session_response_itti(IPv4);
   EXPECT_TRUE(rc == RETURNok);

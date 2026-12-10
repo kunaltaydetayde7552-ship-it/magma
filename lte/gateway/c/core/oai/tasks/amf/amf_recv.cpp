@@ -151,8 +151,9 @@ status_code_e amf_handle_service_request(
           amf_sap.primitive = AMFAS_ESTABLISH_CNF;
           amf_sap.u.amf_as.u.establish.ue_id = ue_id;
           amf_sap.u.amf_as.u.establish.nas_info = AMF_AS_NAS_INFO_SR;
-          ue_context->service_response_sent = true;
           rc = amf_sap_send(&amf_sap);
+          ue_context->pending_service_response = false;
+          ue_context->service_response_sent = (rc == RETURNok);
         } else {
           bool is_pdu_session_id_exist = false;
           ue_context->service_response_sent = false;
@@ -181,6 +182,7 @@ status_code_e amf_handle_service_request(
           if (!is_pdu_session_id_exist) {
             // Send prepare and send reject message.
             OAILOG_INFO(LOG_NAS_AMF, "Sending service reject");
+            ue_context->pending_service_response = false;
             amf_sap.primitive = AMFAS_DATA_REQ;
             amf_sap.u.amf_as.u.data.ue_id = ue_id;
             amf_sap.u.amf_as.u.data.nas_info = AMF_AS_NAS_INFO_SR_REJ;
