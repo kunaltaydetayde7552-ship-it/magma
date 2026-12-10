@@ -183,6 +183,7 @@ status_code_e amf_handle_service_request(
             // Send prepare and send reject message.
             OAILOG_INFO(LOG_NAS_AMF, "Sending service reject");
             ue_context->pending_service_response = false;
+            ue_context->service_response_sent = false;
             amf_sap.primitive = AMFAS_DATA_REQ;
             amf_sap.u.amf_as.u.data.ue_id = ue_id;
             amf_sap.u.amf_as.u.data.nas_info = AMF_AS_NAS_INFO_SR_REJ;
@@ -210,6 +211,8 @@ status_code_e amf_handle_service_request(
           msg->pdu_session_status.pduSessionStatus;
     }
     amf_sap.u.amf_as.u.establish.amf_cause = AMF_CAUSE_UE_ID_CAN_NOT_BE_DERIVED;
+    ue_context->pending_service_response = false;
+    ue_context->service_response_sent = false;
     rc = amf_sap_send(&amf_sap);
 
     // Haven't received 5G TMSI. Temporary context created to be cleaned up

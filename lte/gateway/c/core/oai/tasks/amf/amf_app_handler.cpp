@@ -1654,8 +1654,19 @@ status_code_e amf_app_handle_notification_received(
       establish.pdu_session_status_ie =
           (AMF_AS_PDU_SESSION_REACTIVATION_STATUS | AMF_AS_PDU_SESSION_STATUS);
       establish.pdu_session_status = AMF_AS_PDU_SESSION_REACTIVATION_STATUS;
-      amf_as_establish_cnf(&establish, &nas_msg);
-      ue_context->service_response_sent = true;
+      const uint16_t msg_id = amf_as_establish_cnf(&establish, &nas_msg);
+      if (msg_id == AS_NAS_ESTABLISH_CNF_) {
+        ue_context->service_response_sent = true;
+        ue_context->pending_service_response = false;
+      } else {
+        OAILOG_ERROR(LOG_AMF_APP,
+                     "Failed to send Service Accept on paging for ue_id="
+                         AMF_UE_NGAP_ID_FMT " (msg_id=%u)\n",
+                     ue_context->amf_ue_ngap_id, msg_id);
+        // Keep the request eligible for a later retry when NAS encoding or
+        // delivery fails; a failed attempt must not consume the one-shot.
+        ue_context->service_response_sent = false;
+      }
       break;
 
     default:
