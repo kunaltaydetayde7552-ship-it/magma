@@ -983,6 +983,14 @@ TEST_F(NgapFlowTest, uplink_nas_transport_rainy_day) {
 
   // Check if AMF_UE_NGAP_ID present
   ASSERT_TRUE(ie != NULL);
+  // A mandatory AMF_UE_NGAP_ID must be rejected without dereferencing NULL.
+  ue_ref->gnb_ue_ngap_id = gnb_ue_ngap_id;
+  ue_ref->ng_ue_state = NGAP_UE_CONNECTED;
+  ie->id = Ngap_ProtocolIE_ID_id_NAS_PDU;
+  EXPECT_EQ(ngap_amf_handle_message(state, peerInfo.assoc_id,
+                                    peerInfo.instreams, &decoded_pdu),
+            RETURNerror);
+  ie->id = Ngap_ProtocolIE_ID_id_AMF_UE_NGAP_ID;
   asn_INTEGER2ulong(&ie->value.choice.AMF_UE_NGAP_ID,
                     reinterpret_cast<uint64_t*>(&amf_ue_ngap_id));
   ue_ref->amf_ue_ngap_id = 0xffff;

@@ -261,6 +261,12 @@ status_code_e ngap_amf_handle_uplink_nas_transport(
 
   NGAP_FIND_PROTOCOLIE_BY_ID(Ngap_UplinkNASTransport_IEs_t, ie, container,
                              Ngap_ProtocolIE_ID_id_AMF_UE_NGAP_ID, true);
+  if (!ie) {
+    OAILOG_WARNING(LOG_NGAP,
+                   "Received NGAP UPLINK_NAS_TRANSPORT without "
+                   "AMF_UE_NGAP_ID\n");
+    OAILOG_FUNC_RETURN(LOG_NGAP, RETURNerror);
+  }
   asn_INTEGER2ulong(&ie->value.choice.AMF_UE_NGAP_ID,
                     (unsigned long*)&amf_ue_ngap_id);
 
