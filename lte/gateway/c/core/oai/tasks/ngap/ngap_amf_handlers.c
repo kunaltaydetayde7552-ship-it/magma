@@ -504,12 +504,10 @@ status_code_e ngap_amf_handle_ng_setup_request(ngap_state_t* state,
   NGAP_FIND_PROTOCOLIE_BY_ID(Ngap_NGSetupRequestIEs_t, ie_default_paging_drx,
                              container, Ngap_ProtocolIE_ID_id_DefaultPagingDRX,
                              true);
-  if (!ie_default_paging_drx) {
-    OAILOG_FUNC_RETURN(LOG_NGAP, RETURNerror);
+  if (ie_default_paging_drx) {
+    gnb_association->default_paging_drx =
+        ie_default_paging_drx->value.choice.PagingDRX;
   }
-
-  gnb_association->default_paging_drx =
-      ie_default_paging_drx->value.choice.PagingDRX;
 
   if (gnb_name != NULL) {
     memcpy(gnb_association->gnb_name, ie_gnb_name->value.choice.RANNodeName.buf,
